@@ -28,4 +28,17 @@ def limit_by_words(message:str, limit=20) -> str:
 
     We define words to be substrings separated by spaces and punctuation in this example.
     """
-    return 
+    if not isinstance(message, str):
+        raise TypeError("message must be a string")
+
+    if limit < 0:
+        raise ValueError("limit must be non-negative")
+
+    # Extract words (letters + numbers)
+    words = re.findall(r"\b\w+\b", message) #regex: r"" means raw string literal, \w => word character, \b => word boundary.
+    #therefore, Match a sequence of one or more word characters that is fully enclosed by word boundaries.
+
+    if len(words) <= limit:
+        return message
+
+    return " ".join(words[:limit])
