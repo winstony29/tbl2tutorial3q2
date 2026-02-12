@@ -1,0 +1,16 @@
+{
+  "name": "text-limiter-demo",
+  "version": "1.0.0",
+  "description": "Matrix-themed text limiter demo for RE1016 Computing",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python -m http.server 8000"
+  },
+  "keywords": [
+    "text-limiter",
+    "matrix",
+    "demo"
+  ],
+  "author": "",
+  "license": "MIT"
+}

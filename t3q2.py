@@ -1,3 +1,5 @@
+import re
+
 def limit_by_characters(message:str, limit=160) -> str:
     """
     Returns the message if its length is less than the limit.
@@ -35,8 +37,11 @@ def limit_by_words(message:str, limit=20) -> str:
         raise ValueError("limit must be non-negative")
 
     # Extract words (letters + numbers)
-    words = re.findall(r"\b\w+\b", message) #regex: r"" means raw string literal, \w => word character, \b => word boundary.
-    #therefore, Match a sequence of one or more word characters that is fully enclosed by word boundaries.
+    words = re.findall(r"\b\w+\b", message) 
+    """
+    Regex: r"" means raw string literal, \w => word character, \b => word boundary.
+    therefore, Match a sequence of one or more word characters that is fully enclosed by word boundaries.
+    """
 
     if len(words) <= limit:
         return message

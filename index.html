@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Limiter Demo - Matrix Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        * {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background: #000;
+            color: #00ff00;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .content-overlay {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .terminal-box {
+            background: rgba(0, 20, 0, 0.85);
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .matrix-input {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 1rem;
+            font-size: 1rem;
+            width: 100%;
+            border-radius: 4px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .matrix-input:focus {
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+            border-color: #00ff00;
+        }
+
+        .matrix-btn {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 0.75rem 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .matrix-btn:hover {
+            background: rgba(0, 255, 0, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(0, 20, 0, 0.95);
+            border: 3px solid #00ff00;
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.5);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+            color: #ff0000;
+            transform: rotate(90deg);
+        }
+
+        .glitch {
+            animation: glitch 1s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            33% { transform: translate(-2px, 2px); }
+            66% { transform: translate(2px, -2px); }
+        }
+
+        .output-box {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff00;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            min-height: 60px;
+            word-wrap: break-word;
+        }
+
+        .label {
+            color: #00ff00;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #qrcode {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        pre code {
+            border-radius: 4px;
+            border: 2px solid #00ff00;
+        }
+
+        .blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.5; }
+        }
+
+        .stat-box {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            border-radius: 4px;
+            margin-right: 1rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background (Canvas will be inserted here) -->
+    <div id="matrix-canvas" class="matrix-bg"></div>
+
+    <!-- Main Content -->
+    <div class="content-overlay">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-5xl font-bold mb-4 glitch">
+                    &gt; TEXT_LIMITER.PY
+                </h1>
+                <p class="text-xl">
+                    <span class="blink">█</span> RE1016 Computing Assignment Demo
+                </p>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="terminal-box mb-8 text-center">
+                <div class="label mb-4">SCAN TO ACCESS ON MOBILE</div>
+                <div id="qrcode" class="inline-block"></div>
+            </div>
+
+            <!-- Demo Section -->
+            <div class="terminal-box">
+                <div class="label mb-2">INPUT TEXT:</div>
+                <textarea
+                    id="input-text"
+                    class="matrix-input"
+                    rows="5"
+                    placeholder="Enter your message here..."
+                ></textarea>
+
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Character Limit Demo -->
+                    <div>
+                        <div class="label">CHARACTER LIMIT (160):</div>
+                        <div id="char-output" class="output-box"></div>
+                        <div class="stat-box mt-2">
+                            <span id="char-count">0</span> / 160 chars
+                        </div>
+                    </div>
+
+                    <!-- Word Limit Demo -->
+                    <div>
+                        <div class="label">WORD LIMIT (20):</div>
+                        <div id="word-output" class="output-box"></div>
+                        <div class="stat-box mt-2">
+                            <span id="word-count">0</span> / 20 words
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6">
+                    <button id="show-code-btn" class="matrix-btn">
+                        &lt; SHOW CODE /&gt;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center mt-8 text-sm opacity-70">
+                <p>&gt; SYSTEM.READY_</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Code Display -->
+    <div id="code-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal" class="close-btn">&times;</button>
+            <h2 class="text-3xl font-bold mb-4">&gt; SOURCE CODE</h2>
+            <pre><code class="language-python" id="python-code">import re
+
+def limit_by_characters(message:str, limit=160) -> str:
+    """
+    Returns the message if its length is less than the limit.
+    Else, returns the first 'limit' characters of the message.
+    """
+
+    if message is None:
+        return ""
+
+    if not isinstance(message, str):
+        raise TypeError("Message must be a string")
+
+    # Handle negative limit
+    if limit < 0:
+        raise ValueError("Limit must be a non-negative integer")
+
+    return message[:limit]
+
+def limit_by_words(message:str, limit=20) -> str:
+    """
+    Returns the message if its length is less than the limit.
+    Else, returns the first 'limit' words of the message.
+
+    We define words to be substrings separated by spaces and punctuation in this example.
+    """
+    if not isinstance(message, str):
+        raise TypeError("message must be a string")
+
+    if limit < 0:
+        raise ValueError("limit must be non-negative")
+
+    # Extract words (letters + numbers)
+    words = re.findall(r"\b\w+\b", message)
+    """
+    Regex: r"" means raw string literal, \w => word character, \b => word boundary.
+    therefore, Match a sequence of one or more word characters that is fully enclosed by word boundaries.
+    """
+
+    if len(words) <= limit:
+        return message
+
+    return " ".join(words[:limit])</code></pre>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain Effect (Simplified Canvas Version)
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        document.getElementById('matrix-canvas').appendChild(canvas);
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const columns = Math.floor(canvas.width / 20);
+        const drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '15px Share Tech Mono';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                ctx.fillText(text, i * 20, drops[i] * 20);
+
+                if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // QR Code Generation
+        const currentUrl = window.location.href;
+        new QRCode(document.getElementById("qrcode"), {
+            text: currentUrl,
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+        });
+
+        // Text Limiting Functions (JavaScript versions)
+        function limitByCharacters(message, limit = 160) {
+            if (!message) return "";
+            return message.slice(0, limit);
+        }
+
+        function limitByWords(message, limit = 20) {
+            if (!message) return "";
+            const words = message.match(/\b\w+\b/g) || [];
+            if (words.length <= limit) return message;
+            return words.slice(0, limit).join(" ");
+        }
+
+        // Input Handler
+        const inputText = document.getElementById('input-text');
+        const charOutput = document.getElementById('char-output');
+        const wordOutput = document.getElementById('word-output');
+        const charCount = document.getElementById('char-count');
+        const wordCount = document.getElementById('word-count');
+
+        inputText.addEventListener('input', (e) => {
+            const text = e.target.value;
+
+            // Character limit
+            const charLimited = limitByCharacters(text, 160);
+            charOutput.textContent = charLimited || '[EMPTY]';
+            charCount.textContent = charLimited.length;
+
+            // Word limit
+            const wordLimited = limitByWords(text, 20);
+            wordOutput.textContent = wordLimited || '[EMPTY]';
+            const words = text.match(/\b\w+\b/g) || [];
+            wordCount.textContent = words.length;
+        });
+
+        // Modal Controls
+        const showCodeBtn = document.getElementById('show-code-btn');
+        const codeModal = document.getElementById('code-modal');
+        const closeModal = document.getElementById('close-modal');
+
+        showCodeBtn.addEventListener('click', () => {
+            codeModal.classList.add('active');
+            hljs.highlightAll();
+        });
+
+        closeModal.addEventListener('click', () => {
+            codeModal.classList.remove('active');
+        });
+
+        codeModal.addEventListener('click', (e) => {
+            if (e.target === codeModal) {
+                codeModal.classList.remove('active');
+            }
+        });
+
+        // Initialize syntax highlighting
+        hljs.highlightAll();
+    </script>
+</body>
+</html>
