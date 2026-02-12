@@ -679,7 +679,7 @@
                     &gt; TEXT_LIMITER.PY
                 </h1>
                 <p class="text-xl">
-                    <span class="blink">█</span> RE1016 Computing Assignment Demo
+                    <span class="blink">█</span> RE1016 Week 5 Tutorial 3 Question 2
                 </p>
             </div>
 
@@ -853,58 +853,40 @@ def limit_by_words(message:str, limit=20) -> str:
 
             <!-- Recursive Code -->
             <div class="qa-content" id="recursive-code">
-            <pre><code class="language-python">import re
+            <pre><code class="language-python">
+                
+                import re
 
-def limit_by_words_recursive(message: str, limit: int = 20, words: list = None, index: int = 0) -> str:
-    """
-    RECURSIVE VERSION: Limits message to first 'limit' words using recursion.
-
-    Args:
-        message: The input string
-        limit: Maximum number of words
-        words: List of extracted words (None on first call)
-        index: Current recursion depth/word index
-
-    Returns:
-        Message limited to first 'limit' words
-    """
-    # Base case: First call - extract words
-    if words is None:
-        if not isinstance(message, str):
-            raise TypeError("message must be a string")
-        if limit < 0:
-            raise ValueError("limit must be non-negative")
-
-        # Extract all words from message
-        words = re.findall(r"\b\w+\b", message)
-
-        # If message has fewer words than limit, return as-is
-        if len(words) <= limit:
-            return message
-
-        # Start recursion with first word
-        return limit_by_words_recursive(message, limit, words, 0)
-
-    # Base case: Reached the limit
-    if index >= limit:
-        return ""
-
-    # Recursive case: Build result word by word
-    current_word = words[index]
-
-    # Recursive call for remaining words
-    remaining = limit_by_words_recursive(message, limit, words, index + 1)
-
-    # Combine current word with result from recursive calls
-    if remaining:
-        return current_word + " " + remaining
-    else:
-        return current_word
-
-
-# Example usage:
-# limit_by_words_recursive("Hello world this is a recursive function", 3)
-# Returns: "Hello world this"</code></pre>
+                def limit_by_words_recursive(message: str, limit: int=20, words:list=None, index:int=0) -> str:
+                """
+                RECURSIVE VERSION: Limits message to first 'limit' words using recursion.
+                Returns Message limited to first 'limit' words
+                """
+                # Base case: First call - extract words
+                if words is None:
+                    if not isinstance(message, str):
+                        raise TypeError("message must be a string")
+                    if limit < 0:
+                        raise ValueError("limit must be non-negative")
+            
+                    words = re.findall(r"\b\w+\b", message)
+            
+                    if len(words) <= limit:
+                        return message
+            
+                    return limit_by_words_recursive(message, limit, words, 0)
+            
+                if index >= limit:
+                    return ""
+            
+                current_word = words[index]
+            
+                remaining = limit_by_words_recursive(message, limit, words, index + 1)
+            
+                if remaining:
+                    return current_word + " " + remaining
+                else:
+                    return current_word            
             </div>
 
             <!-- Visualization Tab -->
@@ -943,10 +925,18 @@ def limit_by_words_recursive(message: str, limit: int = 20, words: list = None, 
                     </div>
                 </div>
 
-                <!-- Visualization Canvas -->
+                <!-- Graphical Tree Visualization -->
                 <div class="mt-6">
-                    <div class="label mb-2">CALL STACK VISUALIZATION:</div>
-                    <div id="viz-canvas" style="min-height: 300px; background: rgba(0,0,0,0.6); border: 2px solid #00ff00; border-radius: 4px; padding: 1rem; overflow-y: auto; max-height: 400px;">
+                    <div class="label mb-2">📊 GRAPHICAL RECURSION TREE:</div>
+                    <div style="background: rgba(0,0,0,0.6); border: 2px solid #00ff00; border-radius: 4px; padding: 1rem; overflow: auto;">
+                        <canvas id="viz-tree-canvas" width="800" height="400" style="display: block; margin: 0 auto;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Call Stack Visualization -->
+                <div class="mt-6">
+                    <div class="label mb-2">📝 CALL STACK (TEXT VIEW):</div>
+                    <div id="viz-canvas" style="min-height: 250px; background: rgba(0,0,0,0.6); border: 2px solid #00ff00; border-radius: 4px; padding: 1rem; overflow-y: auto; max-height: 300px;">
                         <div id="viz-stack" class="text-sm"></div>
                     </div>
                     <div class="mt-4 label text-sm">
@@ -1550,6 +1540,205 @@ def limit_by_words_recursive(message: str, limit: int = 20, words: list = None, 
             // Auto-scroll to bottom
             const canvas = document.getElementById('viz-canvas');
             canvas.scrollTop = canvas.scrollHeight;
+
+            // Render graphical tree
+            renderGraphicalTree(stepIndex);
+        }
+
+        // Graphical Tree Visualization
+        function renderGraphicalTree(stepIndex) {
+            const treeCanvas = document.getElementById('viz-tree-canvas');
+            const ctx = treeCanvas.getContext('2d');
+
+            // Clear canvas
+            ctx.clearRect(0, 0, treeCanvas.width, treeCanvas.height);
+
+            if (vizSteps.length === 0) return;
+
+            // Build tree structure from steps
+            const treeNodes = [];
+            const callStack = [];
+
+            for (let i = 0; i <= stepIndex && i < vizSteps.length; i++) {
+                const step = vizSteps[i];
+
+                if (step.type === 'call') {
+                    const node = {
+                        step: step,
+                        index: i,
+                        depth: step.depth,
+                        children: [],
+                        parent: callStack.length > 0 ? callStack[callStack.length - 1] : null,
+                        x: 0,
+                        y: 0,
+                        isActive: i === stepIndex,
+                        isComplete: i < stepIndex
+                    };
+
+                    if (node.parent) {
+                        node.parent.children.push(node);
+                    }
+
+                    treeNodes.push(node);
+                    callStack.push(node);
+                } else if (step.type === 'return') {
+                    if (callStack.length > 0) {
+                        const node = callStack.pop();
+                        node.returnValue = step.result;
+                        node.isComplete = true;
+                    }
+                }
+            }
+
+            // Calculate positions (tree layout)
+            const nodeWidth = 120;
+            const nodeHeight = 60;
+            const levelHeight = 100;
+            const horizontalSpacing = 20;
+
+            function calculateTreeLayout(nodes) {
+                // Find root nodes
+                const roots = nodes.filter(n => n.parent === null);
+
+                let currentX = horizontalSpacing;
+
+                function positionNode(node, depth) {
+                    node.y = depth * levelHeight + 40;
+
+                    if (node.children.length === 0) {
+                        node.x = currentX;
+                        currentX += nodeWidth + horizontalSpacing;
+                    } else {
+                        // Position children first
+                        node.children.forEach(child => positionNode(child, depth + 1));
+
+                        // Position this node at the center of its children
+                        const firstChild = node.children[0];
+                        const lastChild = node.children[node.children.length - 1];
+                        node.x = (firstChild.x + lastChild.x) / 2;
+                    }
+                }
+
+                roots.forEach(root => positionNode(root, 0));
+            }
+
+            calculateTreeLayout(treeNodes);
+
+            // Center the tree
+            if (treeNodes.length > 0) {
+                const minX = Math.min(...treeNodes.map(n => n.x));
+                const maxX = Math.max(...treeNodes.map(n => n.x));
+                const treeWidth = maxX - minX + nodeWidth;
+                const offsetX = (treeCanvas.width - treeWidth) / 2 - minX;
+
+                treeNodes.forEach(n => n.x += offsetX);
+            }
+
+            // Draw connections first
+            ctx.strokeStyle = '#00ff00';
+            ctx.lineWidth = 2;
+
+            treeNodes.forEach(node => {
+                if (node.parent) {
+                    // Draw arrow from parent to child
+                    ctx.beginPath();
+                    ctx.moveTo(node.parent.x + nodeWidth / 2, node.parent.y + nodeHeight);
+                    ctx.lineTo(node.x + nodeWidth / 2, node.y);
+
+                    if (node.isComplete) {
+                        ctx.strokeStyle = '#00aaff';
+                    } else if (node.isActive) {
+                        ctx.strokeStyle = '#ffaa00';
+                        ctx.lineWidth = 3;
+                    } else {
+                        ctx.strokeStyle = '#00ff00';
+                        ctx.lineWidth = 2;
+                    }
+
+                    ctx.stroke();
+
+                    // Draw arrowhead
+                    const arrowSize = 8;
+                    ctx.beginPath();
+                    ctx.moveTo(node.x + nodeWidth / 2, node.y);
+                    ctx.lineTo(node.x + nodeWidth / 2 - arrowSize, node.y - arrowSize);
+                    ctx.lineTo(node.x + nodeWidth / 2 + arrowSize, node.y - arrowSize);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+
+            // Draw nodes
+            treeNodes.forEach(node => {
+                // Determine colors based on state
+                let fillColor, strokeColor, textColor;
+
+                if (node.isActive) {
+                    fillColor = 'rgba(255, 170, 0, 0.3)';
+                    strokeColor = '#ffaa00';
+                    textColor = '#ffaa00';
+                    ctx.lineWidth = 3;
+                } else if (node.isComplete) {
+                    fillColor = 'rgba(0, 170, 255, 0.2)';
+                    strokeColor = '#00aaff';
+                    textColor = '#00aaff';
+                    ctx.lineWidth = 2;
+                } else {
+                    fillColor = 'rgba(0, 255, 0, 0.1)';
+                    strokeColor = '#00ff00';
+                    textColor = '#00ff00';
+                    ctx.lineWidth = 2;
+                }
+
+                // Draw box
+                ctx.fillStyle = fillColor;
+                ctx.strokeStyle = strokeColor;
+                ctx.fillRect(node.x, node.y, nodeWidth, nodeHeight);
+                ctx.strokeRect(node.x, node.y, nodeWidth, nodeHeight);
+
+                // Draw text
+                ctx.fillStyle = textColor;
+                ctx.font = '12px "Share Tech Mono", monospace';
+                ctx.textAlign = 'center';
+
+                // Draw word
+                const word = node.step.word || 'START';
+                ctx.fillText(word, node.x + nodeWidth / 2, node.y + 20);
+
+                // Draw index
+                ctx.font = '10px "Share Tech Mono", monospace';
+                ctx.fillText(`index: ${node.step.index >= 0 ? node.step.index : '-'}`, node.x + nodeWidth / 2, node.y + 35);
+
+                // Draw return value if available
+                if (node.returnValue !== undefined) {
+                    ctx.fillStyle = '#ffaa00';
+                    ctx.fillText(`→ "${node.returnValue}"`, node.x + nodeWidth / 2, node.y + 50);
+                }
+
+                // Pulse effect for active node
+                if (node.isActive) {
+                    const time = Date.now() % 1000 / 1000;
+                    const alpha = 0.3 + Math.sin(time * Math.PI * 2) * 0.2;
+                    ctx.fillStyle = `rgba(255, 170, 0, ${alpha})`;
+                    ctx.fillRect(node.x, node.y, nodeWidth, nodeHeight);
+                }
+            });
+
+            // Draw legend
+            ctx.textAlign = 'left';
+            ctx.font = '11px "Share Tech Mono", monospace';
+
+            ctx.fillStyle = '#ffaa00';
+            ctx.fillRect(10, treeCanvas.height - 50, 15, 15);
+            ctx.fillText('Active', 30, treeCanvas.height - 38);
+
+            ctx.fillStyle = '#00aaff';
+            ctx.fillRect(100, treeCanvas.height - 50, 15, 15);
+            ctx.fillText('Returned', 120, treeCanvas.height - 38);
+
+            ctx.fillStyle = '#00ff00';
+            ctx.fillRect(220, treeCanvas.height - 50, 15, 15);
+            ctx.fillText('Pending', 240, treeCanvas.height - 38);
         }
 
         // Visualization Controls
