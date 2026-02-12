@@ -789,6 +789,22 @@
         <div class="modal-content">
             <button id="close-modal" class="close-btn">&times;</button>
             <h2 class="text-3xl font-bold mb-4">&gt; SOURCE CODE</h2>
+
+            <!-- Code Tabs -->
+            <div class="qa-tabs" style="margin-bottom: 1rem;">
+                <div class="qa-tab active" data-code-tab="iterative">
+                    Iterative Version
+                </div>
+                <div class="qa-tab" data-code-tab="recursive">
+                    Recursive Version
+                </div>
+                <div class="qa-tab" data-code-tab="visualize">
+                    🎬 Visualize Recursion
+                </div>
+            </div>
+
+            <!-- Iterative Code -->
+            <div class="qa-content active" id="iterative-code">
             <pre><code class="language-python" id="python-code">import re
 
 def limit_by_characters(message:str, limit=160) -> str:
@@ -833,6 +849,111 @@ def limit_by_words(message:str, limit=20) -> str:
         return message
 
     return " ".join(words[:limit])</code></pre>
+            </div>
+
+            <!-- Recursive Code -->
+            <div class="qa-content" id="recursive-code">
+            <pre><code class="language-python">import re
+
+def limit_by_words_recursive(message: str, limit: int = 20, words: list = None, index: int = 0) -> str:
+    """
+    RECURSIVE VERSION: Limits message to first 'limit' words using recursion.
+
+    Args:
+        message: The input string
+        limit: Maximum number of words
+        words: List of extracted words (None on first call)
+        index: Current recursion depth/word index
+
+    Returns:
+        Message limited to first 'limit' words
+    """
+    # Base case: First call - extract words
+    if words is None:
+        if not isinstance(message, str):
+            raise TypeError("message must be a string")
+        if limit < 0:
+            raise ValueError("limit must be non-negative")
+
+        # Extract all words from message
+        words = re.findall(r"\b\w+\b", message)
+
+        # If message has fewer words than limit, return as-is
+        if len(words) <= limit:
+            return message
+
+        # Start recursion with first word
+        return limit_by_words_recursive(message, limit, words, 0)
+
+    # Base case: Reached the limit
+    if index >= limit:
+        return ""
+
+    # Recursive case: Build result word by word
+    current_word = words[index]
+
+    # Recursive call for remaining words
+    remaining = limit_by_words_recursive(message, limit, words, index + 1)
+
+    # Combine current word with result from recursive calls
+    if remaining:
+        return current_word + " " + remaining
+    else:
+        return current_word
+
+
+# Example usage:
+# limit_by_words_recursive("Hello world this is a recursive function", 3)
+# Returns: "Hello world this"</code></pre>
+            </div>
+
+            <!-- Visualization Tab -->
+            <div class="qa-content" id="visualize-code">
+                <div class="label mb-2">ENTER TEXT TO VISUALIZE:</div>
+                <input
+                    type="text"
+                    id="viz-input"
+                    class="question-input"
+                    placeholder="Type some words here..."
+                    value="Hello world this is a recursive function"
+                />
+
+                <div class="mt-4 flex gap-4">
+                    <div>
+                        <label class="label text-sm">Word Limit:</label>
+                        <input
+                            type="number"
+                            id="viz-limit"
+                            class="question-input"
+                            style="width: 80px; padding: 0.5rem;"
+                            value="3"
+                            min="1"
+                        />
+                    </div>
+                    <div class="flex gap-2 items-end">
+                        <button id="viz-start" class="matrix-btn" style="padding: 0.5rem 1rem;">
+                            ▶ Play
+                        </button>
+                        <button id="viz-step" class="matrix-btn" style="padding: 0.5rem 1rem;">
+                            ⏭ Step
+                        </button>
+                        <button id="viz-reset" class="matrix-btn" style="padding: 0.5rem 1rem;">
+                            ↺ Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visualization Canvas -->
+                <div class="mt-6">
+                    <div class="label mb-2">CALL STACK VISUALIZATION:</div>
+                    <div id="viz-canvas" style="min-height: 300px; background: rgba(0,0,0,0.6); border: 2px solid #00ff00; border-radius: 4px; padding: 1rem; overflow-y: auto; max-height: 400px;">
+                        <div id="viz-stack" class="text-sm"></div>
+                    </div>
+                    <div class="mt-4 label text-sm">
+                        <span id="viz-status">Click Play to start visualization</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1253,6 +1374,250 @@ def limit_by_words(message:str, limit=20) -> str:
                 loadQuestions();
             }
         }, 10000);
+
+        // ===== Code Modal Tab Switching =====
+        const codeTabs = document.querySelectorAll('[data-code-tab]');
+        const codeContents = {
+            'iterative': document.getElementById('iterative-code'),
+            'recursive': document.getElementById('recursive-code'),
+            'visualize': document.getElementById('visualize-code')
+        };
+
+        codeTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.codeTab;
+
+                codeTabs.forEach(t => t.classList.remove('active'));
+                Object.values(codeContents).forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                codeContents[tabName].classList.add('active');
+
+                // Highlight code when switching to code tabs
+                if (tabName !== 'visualize') {
+                    setTimeout(() => hljs.highlightAll(), 100);
+                }
+            });
+        });
+
+        // ===== Recursion Visualization =====
+        let vizSteps = [];
+        let vizCurrentStep = 0;
+        let vizAnimationInterval = null;
+
+        function limitByWordsRecursive(message, limit, words = null, index = 0, callStack = []) {
+            // First call - extract words
+            if (words === null) {
+                words = message.match(/\b\w+\b/g) || [];
+
+                if (words.length <= limit) {
+                    callStack.push({
+                        type: 'call',
+                        depth: 0,
+                        index: -1,
+                        word: null,
+                        params: `message="${message}", limit=${limit}`,
+                        action: 'Words <= limit, returning original message',
+                        result: message
+                    });
+                    return { result: message, callStack };
+                }
+
+                callStack.push({
+                    type: 'call',
+                    depth: 0,
+                    index: -1,
+                    word: null,
+                    params: `message="${message}", limit=${limit}`,
+                    action: `Extracted ${words.length} words, starting recursion`,
+                    words: words
+                });
+
+                return limitByWordsRecursive(message, limit, words, 0, callStack);
+            }
+
+            // Base case: Reached limit
+            if (index >= limit) {
+                callStack.push({
+                    type: 'return',
+                    depth: index,
+                    index: index,
+                    word: null,
+                    action: 'Base case: index >= limit',
+                    result: ''
+                });
+                return { result: '', callStack };
+            }
+
+            const currentWord = words[index];
+
+            callStack.push({
+                type: 'call',
+                depth: index,
+                index: index,
+                word: currentWord,
+                params: `index=${index}, word="${currentWord}"`,
+                action: `Processing word ${index + 1}/${limit}: "${currentWord}"`
+            });
+
+            // Recursive call
+            const { result: remaining, callStack: updatedStack } = limitByWordsRecursive(
+                message,
+                limit,
+                words,
+                index + 1,
+                callStack
+            );
+
+            // Combine results
+            const finalResult = remaining ? currentWord + ' ' + remaining : currentWord;
+
+            updatedStack.push({
+                type: 'return',
+                depth: index,
+                index: index,
+                word: currentWord,
+                action: `Returning "${currentWord}"${remaining ? ' + "' + remaining + '"' : ''}`,
+                result: finalResult
+            });
+
+            return { result: finalResult, callStack: updatedStack };
+        }
+
+        function generateVisualization() {
+            const input = document.getElementById('viz-input').value;
+            const limit = parseInt(document.getElementById('viz-limit').value) || 3;
+
+            const { result, callStack } = limitByWordsRecursive(input, limit);
+            vizSteps = callStack;
+            vizCurrentStep = 0;
+
+            return result;
+        }
+
+        function renderVisualizationStep(stepIndex) {
+            const vizStack = document.getElementById('viz-stack');
+            const vizStatus = document.getElementById('viz-status');
+
+            if (stepIndex >= vizSteps.length) {
+                vizStatus.textContent = '✅ Visualization complete!';
+                if (vizAnimationInterval) {
+                    clearInterval(vizAnimationInterval);
+                    vizAnimationInterval = null;
+                }
+                return;
+            }
+
+            const step = vizSteps[stepIndex];
+            const stackHTML = vizSteps.slice(0, stepIndex + 1).map((s, i) => {
+                const isActive = i === stepIndex;
+                const indent = s.depth * 20;
+                const typeColor = s.type === 'call' ? '#00ff00' : '#00aaff';
+                const bgColor = isActive ? 'rgba(0, 255, 0, 0.2)' : 'rgba(0, 0, 0, 0.3)';
+
+                return `
+                    <div style="
+                        margin-left: ${indent}px;
+                        padding: 0.5rem;
+                        margin-bottom: 0.5rem;
+                        background: ${bgColor};
+                        border-left: 3px solid ${typeColor};
+                        border-radius: 4px;
+                        ${isActive ? 'box-shadow: 0 0 10px rgba(0,255,0,0.5); animation: pulse 1s infinite;' : ''}
+                    ">
+                        <div style="color: ${typeColor}; font-weight: bold;">
+                            ${s.type === 'call' ? '→ CALL' : '← RETURN'}
+                            ${s.index >= 0 ? `[Depth: ${s.depth}]` : ''}
+                        </div>
+                        <div style="margin-top: 0.25rem;">
+                            ${s.params || ''}
+                        </div>
+                        <div style="margin-top: 0.25rem; opacity: 0.8;">
+                            ${s.action}
+                        </div>
+                        ${s.result !== undefined ? `
+                            <div style="margin-top: 0.25rem; color: #ffaa00;">
+                                Result: "${s.result}"
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            vizStack.innerHTML = stackHTML;
+            vizStatus.textContent = `Step ${stepIndex + 1}/${vizSteps.length}: ${step.action}`;
+
+            // Auto-scroll to bottom
+            const canvas = document.getElementById('viz-canvas');
+            canvas.scrollTop = canvas.scrollHeight;
+        }
+
+        // Visualization Controls
+        document.getElementById('viz-start').addEventListener('click', () => {
+            if (vizAnimationInterval) {
+                clearInterval(vizAnimationInterval);
+                vizAnimationInterval = null;
+                document.getElementById('viz-start').textContent = '▶ Play';
+                return;
+            }
+
+            if (vizSteps.length === 0 || vizCurrentStep >= vizSteps.length) {
+                generateVisualization();
+                vizCurrentStep = 0;
+            }
+
+            document.getElementById('viz-start').textContent = '⏸ Pause';
+
+            vizAnimationInterval = setInterval(() => {
+                renderVisualizationStep(vizCurrentStep);
+                vizCurrentStep++;
+
+                if (vizCurrentStep >= vizSteps.length) {
+                    clearInterval(vizAnimationInterval);
+                    vizAnimationInterval = null;
+                    document.getElementById('viz-start').textContent = '▶ Play';
+                }
+            }, 800);
+        });
+
+        document.getElementById('viz-step').addEventListener('click', () => {
+            if (vizAnimationInterval) {
+                clearInterval(vizAnimationInterval);
+                vizAnimationInterval = null;
+                document.getElementById('viz-start').textContent = '▶ Play';
+            }
+
+            if (vizSteps.length === 0 || vizCurrentStep >= vizSteps.length) {
+                generateVisualization();
+                vizCurrentStep = 0;
+            }
+
+            renderVisualizationStep(vizCurrentStep);
+            vizCurrentStep++;
+        });
+
+        document.getElementById('viz-reset').addEventListener('click', () => {
+            if (vizAnimationInterval) {
+                clearInterval(vizAnimationInterval);
+                vizAnimationInterval = null;
+            }
+
+            vizCurrentStep = 0;
+            vizSteps = [];
+            document.getElementById('viz-stack').innerHTML = '';
+            document.getElementById('viz-status').textContent = 'Click Play to start visualization';
+            document.getElementById('viz-start').textContent = '▶ Play';
+        });
+
+        // Add pulse animation for active step
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.7; }
+            }
+        `;
+        document.head.appendChild(style);
     </script>
 </body>
 </html>
