@@ -9,6 +9,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
 
@@ -391,6 +395,275 @@
                 font-size: 0.85rem;
             }
         }
+
+        /* Q&A Section Styles */
+        .qa-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #00ff00;
+        }
+
+        body.alert-mode .qa-tabs {
+            border-bottom-color: #ff0000;
+        }
+
+        .qa-tab {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00ff00;
+            border-bottom: none;
+            color: #00ff00;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .qa-tab:hover {
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        .qa-tab.active {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        body.alert-mode .qa-tab {
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+
+        body.alert-mode .qa-tab:hover {
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        body.alert-mode .qa-tab.active {
+            background: rgba(255, 0, 0, 0.2);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .qa-content {
+            display: none;
+        }
+
+        .qa-content.active {
+            display: block;
+        }
+
+        .question-form {
+            margin-bottom: 1rem;
+        }
+
+        .question-input {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 0.75rem;
+            font-size: 1rem;
+            width: 100%;
+            border-radius: 4px;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .question-input:focus {
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        body.alert-mode .question-input {
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+
+        body.alert-mode .question-input:focus {
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .sort-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .sort-btn:hover {
+            background: rgba(0, 255, 0, 0.2);
+        }
+
+        .sort-btn.active {
+            background: rgba(0, 255, 0, 0.3);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        body.alert-mode .sort-btn {
+            border-color: #ff0000;
+            color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        body.alert-mode .sort-btn:hover {
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        body.alert-mode .sort-btn.active {
+            background: rgba(255, 0, 0, 0.3);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .question-item {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #00ff00;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            transition: all 0.3s;
+        }
+
+        .question-item:hover {
+            background: rgba(0, 255, 0, 0.05);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+
+        body.alert-mode .question-item {
+            border-color: #ff0000;
+        }
+
+        body.alert-mode .question-item:hover {
+            background: rgba(255, 0, 0, 0.05);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.2);
+        }
+
+        .upvote-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 60px;
+            flex-shrink: 0;
+        }
+
+        .upvote-btn:hover {
+            background: rgba(0, 255, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .upvote-btn:active {
+            transform: translateY(0);
+        }
+
+        .upvote-btn.upvoted {
+            background: rgba(0, 255, 0, 0.3);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        body.alert-mode .upvote-btn {
+            border-color: #ff0000;
+            color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        body.alert-mode .upvote-btn:hover {
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        body.alert-mode .upvote-btn.upvoted {
+            background: rgba(255, 0, 0, 0.3);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .upvote-count {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .question-text {
+            flex: 1;
+            word-wrap: break-word;
+        }
+
+        .question-meta {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+
+        .questions-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .questions-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .questions-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+
+        .questions-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        body.alert-mode .questions-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 0, 0, 0.5);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .qa-tab {
+                font-size: 0.8rem;
+                padding: 0.6rem 0.75rem;
+            }
+
+            .question-item {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .upvote-btn {
+                flex-direction: row;
+                justify-content: center;
+                width: 100%;
+                min-width: auto;
+            }
+
+            .questions-list {
+                max-height: 300px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -450,6 +723,57 @@
                     <button id="show-code-btn" class="matrix-btn">
                         &lt; SHOW CODE /&gt;
                     </button>
+                </div>
+            </div>
+
+            <!-- Q&A Section -->
+            <div class="terminal-box mt-8">
+                <div class="label mb-4">&gt; Q&A SESSION_</div>
+
+                <!-- Tabs -->
+                <div class="qa-tabs">
+                    <div class="qa-tab active" data-tab="ask">
+                        Ask Question
+                    </div>
+                    <div class="qa-tab" data-tab="view">
+                        View Questions
+                    </div>
+                </div>
+
+                <!-- Ask Question Tab -->
+                <div class="qa-content active" id="ask-tab">
+                    <div class="question-form">
+                        <textarea
+                            id="question-input"
+                            class="question-input"
+                            rows="3"
+                            placeholder="Type your question here..."
+                        ></textarea>
+                        <button id="submit-question-btn" class="matrix-btn">
+                            Submit Question
+                        </button>
+                    </div>
+                    <div id="question-feedback" class="text-sm opacity-70"></div>
+                </div>
+
+                <!-- View Questions Tab -->
+                <div class="qa-content" id="view-tab">
+                    <!-- Sort Controls -->
+                    <div class="sort-controls">
+                        <button class="sort-btn active" data-sort="recent">
+                            📅 Most Recent
+                        </button>
+                        <button class="sort-btn" data-sort="upvoted">
+                            🔥 Most Upvoted
+                        </button>
+                    </div>
+
+                    <!-- Questions List -->
+                    <div class="questions-list" id="questions-list">
+                        <div class="empty-state">
+                            No questions yet. Be the first to ask!
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -650,6 +974,274 @@ def limit_by_words(message:str, limit=20) -> str:
 
         // Initialize syntax highlighting
         hljs.highlightAll();
+
+        // ===== Firebase & Q&A System =====
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBX8p9QZy7HZnxXxXxXxXxXxXxXxXxXxXx",
+            authDomain: "text-limiter-qa.firebaseapp.com",
+            projectId: "text-limiter-qa",
+            storageBucket: "text-limiter-qa.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef123456"
+        };
+
+        // Initialize Firebase (will use fallback if not configured)
+        let db = null;
+        let questionsRef = null;
+        let firebaseEnabled = false;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            questionsRef = db.collection('questions');
+            firebaseEnabled = true;
+        } catch (error) {
+            console.warn('Firebase not configured, using localStorage fallback');
+            firebaseEnabled = false;
+        }
+
+        // LocalStorage fallback for demo purposes
+        const STORAGE_KEY = 'qa_questions';
+        const UPVOTES_KEY = 'qa_upvotes';
+
+        function getLocalQuestions() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveLocalQuestions(questions) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+        }
+
+        function getLocalUpvotes() {
+            const stored = localStorage.getItem(UPVOTES_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveLocalUpvote(questionId) {
+            const upvotes = getLocalUpvotes();
+            if (!upvotes.includes(questionId)) {
+                upvotes.push(questionId);
+                localStorage.setItem(UPVOTES_KEY, JSON.stringify(upvotes));
+                return true;
+            }
+            return false;
+        }
+
+        // Tab Switching
+        const qaTabs = document.querySelectorAll('.qa-tab');
+        const qaContents = document.querySelectorAll('.qa-content');
+
+        qaTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+
+                qaTabs.forEach(t => t.classList.remove('active'));
+                qaContents.forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(tabName + '-tab').classList.add('active');
+
+                if (tabName === 'view') {
+                    loadQuestions();
+                }
+            });
+        });
+
+        // Submit Question
+        const questionInput = document.getElementById('question-input');
+        const submitBtn = document.getElementById('submit-question-btn');
+        const feedback = document.getElementById('question-feedback');
+
+        submitBtn.addEventListener('click', async () => {
+            const questionText = questionInput.value.trim();
+
+            if (!questionText) {
+                feedback.textContent = '❌ Please enter a question';
+                feedback.style.color = '#ff0000';
+                return;
+            }
+
+            if (questionText.length > 500) {
+                feedback.textContent = '❌ Question too long (max 500 characters)';
+                feedback.style.color = '#ff0000';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            try {
+                if (firebaseEnabled) {
+                    await questionsRef.add({
+                        text: questionText,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        upvotes: 0
+                    });
+                } else {
+                    // LocalStorage fallback
+                    const questions = getLocalQuestions();
+                    questions.push({
+                        id: Date.now().toString(),
+                        text: questionText,
+                        timestamp: Date.now(),
+                        upvotes: 0
+                    });
+                    saveLocalQuestions(questions);
+                }
+
+                questionInput.value = '';
+                feedback.textContent = '✅ Question submitted successfully!';
+                feedback.style.color = '#00ff00';
+
+                setTimeout(() => {
+                    feedback.textContent = '';
+                }, 3000);
+            } catch (error) {
+                feedback.textContent = '❌ Error submitting question';
+                feedback.style.color = '#ff0000';
+                console.error('Error:', error);
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Question';
+        });
+
+        // Load and Display Questions
+        let currentSort = 'recent';
+        let allQuestions = [];
+
+        async function loadQuestions() {
+            const questionsList = document.getElementById('questions-list');
+            questionsList.innerHTML = '<div class="empty-state">Loading...</div>';
+
+            try {
+                if (firebaseEnabled) {
+                    const snapshot = await questionsRef.get();
+                    allQuestions = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data(),
+                        timestamp: doc.data().timestamp?.toMillis() || Date.now()
+                    }));
+                } else {
+                    allQuestions = getLocalQuestions();
+                }
+
+                displayQuestions();
+            } catch (error) {
+                questionsList.innerHTML = '<div class="empty-state">Error loading questions</div>';
+                console.error('Error:', error);
+            }
+        }
+
+        function displayQuestions() {
+            const questionsList = document.getElementById('questions-list');
+            const upvotedQuestions = getLocalUpvotes();
+
+            if (allQuestions.length === 0) {
+                questionsList.innerHTML = '<div class="empty-state">No questions yet. Be the first to ask!</div>';
+                return;
+            }
+
+            // Sort questions
+            const sorted = [...allQuestions].sort((a, b) => {
+                if (currentSort === 'recent') {
+                    return b.timestamp - a.timestamp;
+                } else {
+                    return b.upvotes - a.upvotes;
+                }
+            });
+
+            // Render questions
+            questionsList.innerHTML = sorted.map(q => {
+                const isUpvoted = upvotedQuestions.includes(q.id);
+                const timeAgo = getTimeAgo(q.timestamp);
+
+                return `
+                    <div class="question-item">
+                        <button class="upvote-btn ${isUpvoted ? 'upvoted' : ''}" data-id="${q.id}">
+                            <div>▲</div>
+                            <div class="upvote-count">${q.upvotes}</div>
+                        </button>
+                        <div class="question-text">
+                            ${escapeHtml(q.text)}
+                            <div class="question-meta">${timeAgo}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add upvote listeners
+            document.querySelectorAll('.upvote-btn').forEach(btn => {
+                btn.addEventListener('click', () => handleUpvote(btn.dataset.id));
+            });
+        }
+
+        // Upvote Handler
+        async function handleUpvote(questionId) {
+            const success = saveLocalUpvote(questionId);
+            if (!success) {
+                return; // Already upvoted
+            }
+
+            try {
+                if (firebaseEnabled) {
+                    await questionsRef.doc(questionId).update({
+                        upvotes: firebase.firestore.FieldValue.increment(1)
+                    });
+                } else {
+                    const questions = getLocalQuestions();
+                    const question = questions.find(q => q.id === questionId);
+                    if (question) {
+                        question.upvotes++;
+                        saveLocalQuestions(questions);
+                    }
+                }
+
+                loadQuestions();
+            } catch (error) {
+                console.error('Error upvoting:', error);
+            }
+        }
+
+        // Sort Controls
+        const sortBtns = document.querySelectorAll('.sort-btn');
+        sortBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentSort = btn.dataset.sort;
+
+                sortBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                displayQuestions();
+            });
+        });
+
+        // Utility Functions
+        function getTimeAgo(timestamp) {
+            const seconds = Math.floor((Date.now() - timestamp) / 1000);
+
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+            return `${Math.floor(seconds / 86400)}d ago`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-refresh questions every 10 seconds when viewing
+        setInterval(() => {
+            const viewTab = document.getElementById('view-tab');
+            if (viewTab.classList.contains('active')) {
+                loadQuestions();
+            }
+        }, 10000);
     </script>
 </body>
 </html>
