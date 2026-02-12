@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>Text Limiter Demo - Matrix Style</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -66,6 +67,12 @@
             padding: 2rem;
         }
 
+        @media (max-width: 768px) {
+            .content-overlay {
+                padding: 1rem;
+            }
+        }
+
         .terminal-box {
             background: rgba(0, 20, 0, 0.85);
             border: 2px solid #00ff00;
@@ -82,6 +89,13 @@
             box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
         }
 
+        @media (max-width: 768px) {
+            .terminal-box {
+                padding: 1rem;
+                border-radius: 6px;
+            }
+        }
+
         .matrix-input {
             background: rgba(0, 0, 0, 0.8);
             border: 2px solid #00ff00;
@@ -92,6 +106,8 @@
             border-radius: 4px;
             outline: none;
             transition: all 0.3s;
+            -webkit-appearance: none;
+            touch-action: manipulation;
         }
 
         .matrix-input:focus {
@@ -109,6 +125,13 @@
             border-color: #ff0000;
         }
 
+        @media (max-width: 768px) {
+            .matrix-input {
+                font-size: 16px;
+                padding: 0.75rem;
+            }
+        }
+
         .matrix-btn {
             background: rgba(0, 255, 0, 0.1);
             border: 2px solid #00ff00;
@@ -120,12 +143,19 @@
             transition: all 0.3s;
             text-transform: uppercase;
             letter-spacing: 2px;
+            -webkit-appearance: none;
+            touch-action: manipulation;
+            min-height: 44px;
         }
 
         .matrix-btn:hover {
             background: rgba(0, 255, 0, 0.3);
             box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
             transform: translateY(-2px);
+        }
+
+        .matrix-btn:active {
+            transform: translateY(0);
         }
 
         body.alert-mode .matrix-btn {
@@ -137,6 +167,14 @@
         body.alert-mode .matrix-btn:hover {
             background: rgba(255, 0, 0, 0.3);
             box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .matrix-btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+                letter-spacing: 1px;
+            }
         }
 
         .modal-overlay {
@@ -151,6 +189,7 @@
             justify-content: center;
             align-items: center;
             padding: 2rem;
+            overflow-y: auto;
         }
 
         .modal-overlay.active {
@@ -163,10 +202,29 @@
             border-radius: 8px;
             padding: 2rem;
             max-width: 900px;
+            width: 100%;
             max-height: 90vh;
             overflow-y: auto;
             box-shadow: 0 0 40px rgba(0, 255, 0, 0.5);
             position: relative;
+            margin: auto;
+        }
+
+        @media (max-width: 768px) {
+            .modal-overlay {
+                padding: 0.5rem;
+                align-items: flex-start;
+                padding-top: 1rem;
+            }
+
+            .modal-content {
+                padding: 1rem;
+                max-width: 100%;
+                width: calc(100vw - 1rem);
+                max-height: calc(100vh - 2rem);
+                border-radius: 6px;
+                border-width: 2px;
+            }
         }
 
         .close-btn {
@@ -185,6 +243,8 @@
             align-items: center;
             justify-content: center;
             transition: all 0.3s;
+            -webkit-appearance: none;
+            touch-action: manipulation;
         }
 
         .close-btn:hover {
@@ -192,6 +252,15 @@
             border-color: #ff0000;
             color: #ff0000;
             transform: rotate(90deg);
+        }
+
+        @media (max-width: 768px) {
+            .close-btn {
+                width: 44px;
+                height: 44px;
+                top: 0.5rem;
+                right: 0.5rem;
+            }
         }
 
         .glitch {
@@ -239,9 +308,56 @@
             display: inline-block;
         }
 
+        @media (max-width: 768px) {
+            #qrcode {
+                padding: 0.5rem;
+            }
+
+            #qrcode canvas, #qrcode img {
+                max-width: 150px !important;
+                max-height: 150px !important;
+                width: 150px !important;
+                height: 150px !important;
+            }
+        }
+
         pre code {
             border-radius: 4px;
             border: 2px solid #00ff00;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        pre {
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            pre code {
+                font-size: 11px;
+                line-height: 1.4;
+            }
+
+            h1 {
+                font-size: 2rem !important;
+            }
+
+            h2 {
+                font-size: 1.5rem !important;
+            }
+
+            .text-xl {
+                font-size: 1rem !important;
+            }
+
+            .text-5xl {
+                font-size: 2rem !important;
+            }
+
+            .text-3xl {
+                font-size: 1.5rem !important;
+            }
         }
 
         .blink {
@@ -267,6 +383,13 @@
         body.alert-mode .stat-box {
             background: rgba(255, 0, 0, 0.1);
             border: 1px solid #ff0000;
+        }
+
+        @media (max-width: 768px) {
+            .stat-box {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
         }
     </style>
 </head>
@@ -398,8 +521,13 @@ def limit_by_words(message:str, limit=20) -> str:
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
-        const columns = Math.floor(canvas.width / 20);
-        const drops = Array(columns).fill(1);
+        // Responsive column spacing
+        const isMobile = window.innerWidth < 768;
+        const columnWidth = isMobile ? 15 : 20;
+        const fontSize = isMobile ? 12 : 15;
+
+        let columns = Math.floor(canvas.width / columnWidth);
+        let drops = Array(columns).fill(1);
         let isAlertMode = false;
 
         function drawMatrix() {
@@ -408,13 +536,13 @@ def limit_by_words(message:str, limit=20) -> str:
 
             // Change color based on alert mode
             ctx.fillStyle = isAlertMode ? '#ff0000' : '#00ff00';
-            ctx.font = '15px Share Tech Mono';
+            ctx.font = fontSize + 'px Share Tech Mono';
 
             for (let i = 0; i < drops.length; i++) {
                 const text = String.fromCharCode(0x30A0 + Math.random() * 96);
-                ctx.fillText(text, i * 20, drops[i] * 20);
+                ctx.fillText(text, i * columnWidth, drops[i] * columnWidth);
 
-                if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+                if (drops[i] * columnWidth > canvas.height && Math.random() > 0.975) {
                     drops[i] = 0;
                 }
                 drops[i]++;
@@ -426,14 +554,21 @@ def limit_by_words(message:str, limit=20) -> str:
         window.addEventListener('resize', () => {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
+
+            // Recalculate columns on resize
+            const newIsMobile = window.innerWidth < 768;
+            const newColumnWidth = newIsMobile ? 15 : 20;
+            columns = Math.floor(canvas.width / newColumnWidth);
+            drops = Array(columns).fill(1);
         });
 
         // QR Code Generation
         const currentUrl = window.location.href;
+        const qrSize = window.innerWidth < 768 ? 150 : 200;
         new QRCode(document.getElementById("qrcode"), {
             text: currentUrl,
-            width: 200,
-            height: 200,
+            width: qrSize,
+            height: qrSize,
             colorDark: "#000000",
             colorLight: "#ffffff",
         });
