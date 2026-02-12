@@ -999,8 +999,10 @@ def limit_by_words(message:str, limit=20) -> str:
             db = firebase.firestore();
             questionsRef = db.collection('questions');
             firebaseEnabled = true;
+            console.log('✅ Firebase Firestore connected successfully!');
         } catch (error) {
-            console.warn('Firebase not configured, using localStorage fallback');
+            console.warn('⚠️ Firebase not configured, using localStorage fallback');
+            console.error('Firebase error:', error);
             firebaseEnabled = false;
         }
 
@@ -1077,12 +1079,15 @@ def limit_by_words(message:str, limit=20) -> str:
 
             try {
                 if (firebaseEnabled) {
+                    console.log('📤 Submitting to Firestore...');
                     await questionsRef.add({
                         text: questionText,
                         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
                         upvotes: 0
                     });
+                    console.log('✅ Question saved to Firestore');
                 } else {
+                    console.log('📤 Submitting to localStorage...');
                     // LocalStorage fallback
                     const questions = getLocalQuestions();
                     questions.push({
@@ -1092,6 +1097,7 @@ def limit_by_words(message:str, limit=20) -> str:
                         upvotes: 0
                     });
                     saveLocalQuestions(questions);
+                    console.log('✅ Question saved to localStorage');
                 }
 
                 questionInput.value = '';
@@ -1102,9 +1108,12 @@ def limit_by_words(message:str, limit=20) -> str:
                     feedback.textContent = '';
                 }, 3000);
             } catch (error) {
-                feedback.textContent = '❌ Error submitting question';
+                feedback.textContent = '❌ Error: ' + error.message;
                 feedback.style.color = '#ff0000';
-                console.error('Error:', error);
+                console.error('❌ Error submitting question:');
+                console.error('Error type:', error.name);
+                console.error('Error message:', error.message);
+                console.error('Full error:', error);
             }
 
             submitBtn.disabled = false;
