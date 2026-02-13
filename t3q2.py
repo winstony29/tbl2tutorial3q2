@@ -54,7 +54,6 @@ def limit_by_words_recursive(message: str, limit: int=20, words:list=None, index
     RECURSIVE VERSION: Limits message to first 'limit' words using recursion.
     Returns Message limited to first 'limit' words
     """
-    # Base case: First call - extract words
     if words is None:
         if not isinstance(message, str):
             raise TypeError("message must be a string")
